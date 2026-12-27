@@ -99,7 +99,7 @@ Requests are made with the fhir-client library against the signed in patient's s
 | --- | --- | --- |
 | `Patient` | `client.patient.read()`, which is `GET [base]/Patient/[id]` | Name in the page heading, plus gender, date of birth and age |
 | `Condition` | `GET [base]/Condition?patient=[id]&_count=20` | Health conditions card |
-| `AllergyIntolerance` | `GET [base]/AllergyIntolerance?patient=[id]&_count=20` | Allergies card, tinted so it stands out, because an allergy check comes first in a clinical review |
+| `AllergyIntolerance` | `GET [base]/AllergyIntolerance?patient=[id]&_count=20` | Allergies card, tinted to stand out, because a clinician usually checks allergies early in a review |
 | `MedicationRequest` | `GET [base]/MedicationRequest?patient=[id]&_count=20` | Medications card, with dosage and prescribed date |
 | `Immunization` | `GET [base]/Immunization?patient=[id]&_count=20` | Immunizations card |
 | `Observation` | `GET [base]/Observation?patient=[id]&_count=20&category=laboratory` | Results card, laboratory observations only |
@@ -154,6 +154,7 @@ In this demonstration the sandbox grants consent for the signed in patient only,
 **Limits the app communicates or works within.**
 
 - Results are limited to observations tagged with the `laboratory` category. The category filter is sent to the server and applied again in the browser, because a server may ignore it. An observation with no category at all is kept, so an untagged result is not hidden silently. This means the accuracy of the Results card depends on how the source system tags its observations.
+- Each section reads at most twenty records per resource type, and the app does not follow the server's next page link. A patient with a longer history therefore sees the first twenty that come back, not the full history.
 - The Changed recently panel uses only dates already on the resources. A stopped medication carries no stop date in this data, so it cannot be placed honestly in a time window and is left out rather than guessed.
 - A visit is not reliably timestamped, so the panel is a fixed three month window rather than a true "since your last visit".
 - Older laboratory results are shown, not hidden, because an old value can be a baseline a clinician wants to compare against. Results are sorted so the newest appears first.
